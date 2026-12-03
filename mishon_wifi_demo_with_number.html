@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MISHON WiFi — Demo Portal</title>
+<style>
+:root{--blue:#1769e0;--ink:#172033;--muted:#68758b;--line:#e5eaf2;--bg:#f4f7fc;--green:#138a58}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#1054c8,#2788f4);color:white;padding:24px 18px 30px}
+.wrap{max-width:960px;margin:auto}.brand{font-size:24px;font-weight:800;letter-spacing:.3px}.sub{opacity:.9;font-size:13px;margin-top:4px}
+main{max-width:960px;margin:-14px auto 40px;padding:0 14px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 14px;font-weight:700;color:var(--muted);cursor:pointer}.tab.active{background:#eaf2ff;border-color:#a9c8ff;color:#145ac4}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 28px #1720330a;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 6px}p{color:var(--muted);font-size:14px;line-height:1.6;margin:5px 0 14px}
+.packages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pkg{border:1px solid var(--line);border-radius:14px;padding:15px;cursor:pointer;background:white;text-align:left}.pkg.selected{border:2px solid var(--blue);background:#f3f7ff;padding:14px}.pkg b{display:block;font-size:16px}.price{font-size:25px;font-weight:800;color:var(--blue);margin:7px 0}.muted{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d9e0eb;border-radius:10px;font:inherit;background:white}button.primary{border:0;border-radius:11px;background:var(--blue);color:white;font-weight:800;padding:12px 17px;cursor:pointer;width:100%;margin-top:15px}button.secondary{border:1px solid var(--line);border-radius:9px;background:white;padding:8px 11px;cursor:pointer;font-weight:700}button.danger{color:#b42318}
+.note{background:#fff8e7;border:1px solid #f4d88c;padding:12px;border-radius:12px;color:#76520a;font-size:13px;line-height:1.55;margin-top:14px}
+.success{background:#eaf8f1;border:1px solid #b7e5ce;color:#116b45;padding:12px;border-radius:11px;margin-top:12px;font-size:14px}
+.hidden{display:none!important}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.badge{border-radius:99px;background:#eef3fa;padding:4px 9px;font-size:11px;font-weight:800}.pending{background:#fff4d6;color:#815700}.approved{background:#e5f7ed;color:#087443}.rejected{background:#feeceb;color:#b42318}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}.item small{display:block;color:var(--muted);margin-top:4px;line-height:1.5}.actions{display:flex;gap:7px;margin-top:10px}.actions button{flex:1}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
+@media(max-width:600px){.packages{grid-template-columns:1fr}.pkg{display:flex;align-items:center;justify-content:space-between}.price{margin:0}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">◉ MISHON WiFi</div><div class="sub">Customer payment request portal · DEMO</div></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" id="customerTab" onclick="show('customer')">গ্রাহক পেজ</button>
+<button class="tab" id="adminTab" onclick="show('admin')">Admin Panel</button>
+</div>
+<section id="customer">
+<div class="panel">
+<h2>আপনার প্যাকেজ নির্বাচন করুন</h2><p>প্যাকেজ বেছে নিয়ে পেমেন্টের তথ্য জমা দিন। অ্যাডমিন যাচাই করার পর আপনাকে জানানো হবে।</p>
+<div class="packages" id="packageList"></div>
+<label>আপনার নাম</label><input id="custName" placeholder="নাম লিখুন">
+<label>মোবাইল নম্বর</label><input id="phone" inputmode="tel" placeholder="01XXXXXXXXX">
+<label>পেমেন্ট পদ্ধতি</label><select id="method" onchange="updatePayNumber()"><option>bKash</option><option>Nagad</option></select><div class="success" id="payNumber">bKash নম্বর: 01342886357</div>
+<label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="sender" inputmode="tel" placeholder="01XXXXXXXXX">
+<label>Transaction ID</label><input id="trx" placeholder="TrxID লিখুন">
+<button class="primary" onclick="submitRequest()">পেমেন্ট তথ্য জমা দিন</button>
+<div id="customerMsg"></div>
+<div class="note"><b>ডেমো:</b> এখানে কোনো আসল টাকা নেওয়া হয় না। পেমেন্ট নম্বর ও প্যাকেজের দাম Admin Panel থেকে নমুনা হিসেবে বদলানো যায়।</div>
+</div>
+<div class="panel"><h2>আমার আবেদনের অবস্থা</h2><p>এই ডেমোতে একই ব্রাউজারে জমা দেওয়া আবেদনগুলো দেখা যাবে।</p><div id="myRequests" class="muted">এখনো কোনো আবেদন জমা হয়নি।</div></div>
+</section>
+<section id="admin" class="hidden">
+<div class="panel">
+<h2>Admin Panel</h2><p>ডেমো অ্যাডমিন প্রবেশ: পাসকোড <b>MJ2025</b> (এটি নিরাপদ প্রোডাকশন লগইন নয়)।</p>
+<div id="loginBox"><label>Admin পাসকোড</label><input id="adminPin" type="password" placeholder="2468"><button class="primary" onclick="login()">প্রবেশ করুন</button></div>
+<div id="adminArea" class="hidden">
+<h2 style="margin-top:20px">প্যাকেজ সেটিংস</h2>
+<div id="adminPackages"></div>
+<label>নতুন প্যাকেজের নাম</label><input id="newName" placeholder="যেমন: ৭ দিন">
+<label>দাম (টাকা)</label><input id="newPrice" type="number" min="1" placeholder="যেমন: ৫০">
+<label>মেয়াদ (ঘণ্টা)</label><input id="newHours" type="number" min="1" placeholder="যেমন: 168">
+<button class="secondary" onclick="addPackage()">প্যাকেজ যোগ করুন</button>
+<label>bKash পেমেন্ট নম্বর (শুধু প্রদর্শনের জন্য)</label><input id="bkash" value="01342886357" placeholder="আপনার নম্বর">
+<label>Nagad পেমেন্ট নম্বর (শুধু প্রদর্শনের জন্য)</label><input id="nagad" value="01342886357" placeholder="আপনার নম্বর">
+<button class="secondary" onclick="saveSettings()">সেটিংস সংরক্ষণ</button>
+<h2 style="margin-top:24px">গ্রাহকের আবেদন</h2><div id="requests"></div>
+</div></div>
+<div class="note">গুরুত্বপূর্ণ: Approve করলে শুধু এই ডেমোতে আবেদন Approved দেখাবে। এটি C54-এ Wi-Fi চালু করে না, পেমেন্ট যাচাই করে না এবং মেয়াদ শেষে ইন্টারনেট বন্ধ করে না। বাস্তব ব্যবস্থার জন্য নিরাপদ সার্ভার, পেমেন্ট যাচাই এবং রাউটার-সমর্থিত Hotspot/Voucher নিয়ন্ত্রণ সংযোগ করতে হবে।</div>
+</section>
+</main>
+<footer>Prototype only · No real payment processing · No router connection</footer>
+<script>
+const defaults=[{name:"১ দিন",price:20,hours:24},{name:"১৫ দিন",price:160,hours:360},{name:"৩০ দিন",price:200,hours:720}];
+let packages=defaults; localStorage.setItem("mw_pkgs",JSON.stringify(packages));
+let requests=JSON.parse(localStorage.getItem("mw_reqs")||"[]");
+let selected=0,logged=false;
+const save=()=>{localStorage.setItem("mw_pkgs",JSON.stringify(packages));localStorage.setItem("mw_reqs",JSON.stringify(requests));};
+function show(which){document.getElementById("customer").classList.toggle("hidden",which!=="customer");document.getElementById("admin").classList.toggle("hidden",which!=="admin");document.getElementById("customerTab").classList.toggle("active",which==="customer");document.getElementById("adminTab").classList.toggle("active",which==="admin");render();}
+function render(){document.getElementById("packageList").innerHTML=packages.map((p,i)=>`<button class="pkg ${i===selected?'selected':''}" onclick="selected=${i};render()"><b>${esc(p.name)}</b><span class="price">৳${p.price}</span><span class="muted">${p.hours} ঘণ্টা</span></button>`).join("");renderMine();if(logged){document.getElementById("adminPackages").innerHTML=packages.map((p,i)=>`<div class="item row"><span>${esc(p.name)} · ৳${p.price} · ${p.hours} ঘণ্টা</span><button class="secondary danger" onclick="removePackage(${i})">মুছুন</button></div>`).join("");renderRequests();}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function updatePayNumber(){let el=document.getElementById("payNumber");let key=method.value==="bKash"?"mw_bkash":"mw_nagad";el.textContent=method.value+" নম্বর: "+(localStorage.getItem(key)||"01342886357");}
+function submitRequest(){let name=custName.value.trim(),phoneNo=phone.value.trim(),senderNo=sender.value.trim(),trxId=trx.value.trim();if(!name||!phoneNo||!senderNo||!trxId){customerMsg.innerHTML='<div class="note">সব ঘর পূরণ করুন।</div>';return;}let p=packages[selected];requests.unshift({id:Date.now(),name,phone:phoneNo,sender:senderNo,method:method.value,trx:trxId,pack:p.name,price:p.price,hours:p.hours,status:"Pending",created:new Date().toLocaleString("bn-BD")});save();customerMsg.innerHTML='<div class="success">আবেদন জমা হয়েছে। এটি এখনো পেমেন্ট যাচাই বা ইন্টারনেট চালু করেনি।</div>';trx.value="";render();}
+function renderMine(){myRequests.innerHTML=requests.length?requests.slice(0,8).map(r=>`<div class="item"><div class="row"><b>${esc(r.pack)} · ৳${r.price}</b><span class="badge ${r.status.toLowerCase()}">${r.status}</span></div><small>TrxID: ${esc(r.trx)} · ${esc(r.created)}</small></div>`).join(""):'এখনো কোনো আবেদন জমা হয়নি।';}
+function login(){if(adminPin.value==="MJ2025"){logged=true;loginBox.classList.add("hidden");adminArea.classList.remove("hidden");render();}else alert("পাসকোড সঠিক নয়");}
+function renderRequests(){requestsBox=document.getElementById("requests");requestsBox.innerHTML=requests.length?requests.map(r=>`<div class="item"><div class="row"><b>${esc(r.name)} · ${esc(r.pack)} · ৳${r.price}</b><span class="badge ${r.status.toLowerCase()}">${r.status}</span></div><small>মোবাইল: ${esc(r.phone)} · ${esc(r.method)} · প্রেরক: ${esc(r.sender)}<br>TrxID: ${esc(r.trx)} · ${esc(r.created)}</small><div class="actions"><button class="secondary" onclick="setStatus(${r.id},'Approved')">Approve</button><button class="secondary danger" onclick="setStatus(${r.id},'Rejected')">Reject</button></div></div>`).join(""):'কোনো আবেদন নেই।';}
+function setStatus(id,status){let r=requests.find(x=>x.id===id);if(r)r.status=status;save();render();}
+function addPackage(){let n=newName.value.trim(),p=Number(newPrice.value),h=Number(newHours.value);if(!n||p<1||h<1)return alert("সঠিক তথ্য দিন");packages.push({name:n,price:p,hours:h});newName.value=newPrice.value=newHours.value="";save();render();}
+function removePackage(i){packages.splice(i,1);selected=0;save();render();}
+function saveSettings(){localStorage.setItem("mw_bkash",bkash.value);localStorage.setItem("mw_nagad",nagad.value);updatePayNumber();alert("ডেমো সেটিংস সংরক্ষিত হয়েছে");}
+render(); updatePayNumber();
+</script>
+</body></html>
